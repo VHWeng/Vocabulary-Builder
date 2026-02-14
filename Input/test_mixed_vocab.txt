@@ -1,0 +1,29 @@
+γεια σου
+hello
+καλημέρα
+good morning
+123
+456.789
+καλησπέρα
+good evening
+καληνύχτα
+ευχαριστώ
+thank you
+παρακαλώ
+please
+100
+ναι
+yes
+όχι
+no
+νερό
+water
+ψωμί
+bread
+12345
+καφές
+coffee
+τσάι
+tea
+σπίτι
+house
