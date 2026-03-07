@@ -118,7 +118,8 @@ Please provide the following information in JSON format:
   "definition": "English definition or translation",
   "pronunciation_english": "English pronunciation guide (simplified phonetic spelling)",
   "pronunciation_ipa": "IPA pronunciation notation",
-  "grammar": "Brief grammar note (part of speech, gender if applicable, etc.)"
+  "grammar": "Brief grammar note (part of speech, gender if applicable, etc.)",
+  "mnemonic": "Memory aid or mnemonic using Modern Greek pronunciation to help remember the word"
 }}
 
 Respond ONLY with the JSON object, no additional text."""
@@ -131,7 +132,8 @@ Respond ONLY with the JSON object, no additional text."""
                 'definition': 'Error: No response',
                 'pronunciation_english': '',
                 'pronunciation_ipa': '',
-                'grammar': ''
+                'grammar': '',
+                'mnemonic': ''
             }
             
         # Try to extract JSON from response
@@ -142,7 +144,8 @@ Respond ONLY with the JSON object, no additional text."""
                 'definition': data.get('definition', ''),
                 'pronunciation_english': data.get('pronunciation_english', ''),
                 'pronunciation_ipa': data.get('pronunciation_ipa', ''),
-                'grammar': data.get('grammar', '')
+                'grammar': data.get('grammar', ''),
+                'mnemonic': data.get('mnemonic', '')
             }
         else:
             # Fallback: parse the response as plain text
@@ -151,7 +154,8 @@ Respond ONLY with the JSON object, no additional text."""
                 'definition': response[:200] if len(response) > 200 else response,
                 'pronunciation_english': '',
                 'pronunciation_ipa': '',
-                'grammar': ''
+                'grammar': '',
+                'mnemonic': ''
             }
     
     def run(self):
@@ -462,7 +466,7 @@ class VocabularyBuilder(QMainWindow):
         
         # Table widget for vocabulary
         self.table = QTableWidget()
-        self.table.setColumnCount(7)
+        self.table.setColumnCount(8)
         self.table.setHorizontalHeaderLabels([
             "Reference Text (Word/Phrase)",
             "Definition/Translation",
@@ -470,7 +474,8 @@ class VocabularyBuilder(QMainWindow):
             "IPA Pronunciation",
             "Image Description",
             "Image Filename",
-            "Basic Grammar"
+            "Basic Grammar",
+            "Mnemonics (Modern Greek)"
         ])
         
         # Enable multi-row selection
@@ -490,6 +495,7 @@ class VocabularyBuilder(QMainWindow):
         self.table.setColumnWidth(4, 150)
         self.table.setColumnWidth(5, 150)
         self.table.setColumnWidth(6, 200)
+        self.table.setColumnWidth(7, 200)
         
         main_layout.addWidget(self.table)
         
@@ -614,7 +620,7 @@ class VocabularyBuilder(QMainWindow):
                 self.table.setRowCount(len(words))
                 for i, word in enumerate(words):
                     self.table.setItem(i, 0, QTableWidgetItem(word))
-                    for j in range(1, 7):
+                    for j in range(1, 8):
                         self.table.setItem(i, j, QTableWidgetItem(""))
                         
                 self.log_status(f"Loaded {len(words)} words from {Path(file_path).name}")
@@ -729,7 +735,8 @@ class VocabularyBuilder(QMainWindow):
         self.table.setItem(row, 2, QTableWidgetItem(data.get('pronunciation_english', '')))
         self.table.setItem(row, 3, QTableWidgetItem(data.get('pronunciation_ipa', '')))
         self.table.setItem(row, 6, QTableWidgetItem(data.get('grammar', '')))
-        
+        self.table.setItem(row, 7, QTableWidgetItem(data.get('mnemonic', '')))
+
         # Scroll to current row
         self.table.scrollToItem(self.table.item(row, 0))
         

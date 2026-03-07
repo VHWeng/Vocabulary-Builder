@@ -151,6 +151,7 @@ pure english line          ← will be filtered out
 5. **Image Description** - Optional (empty by default)
 6. **Image Filename** - Optional (empty by default)
 7. **Basic Grammar** - Part of speech, gender, etc.
+8. **Mnemonics** - Memory aids for remembering the word
 
 ## Delimiter Options
 
