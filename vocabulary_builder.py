@@ -14,10 +14,11 @@ from typing import List, Dict, Optional
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QComboBox, QLabel, QLineEdit, QTableWidget,
-    QTableWidgetItem, QFileDialog, QTextEdit, QHeaderView, QMessageBox
+    QTableWidgetItem, QFileDialog, QTextEdit, QHeaderView, QMessageBox,
+    QDialog, QTextBrowser, QScrollArea
 )
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QColor
+from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize
+from PyQt6.QtGui import QColor, QIcon
 import requests
 import unicodedata
 
@@ -427,7 +428,30 @@ class VocabularyBuilder(QMainWindow):
         ])
         self.language_combo.setCurrentIndex(0)  # Default to Greek
         top_layout.addWidget(self.language_combo)
-        
+
+        # Add stretch to push help button to the right edge
+        top_layout.addStretch()
+
+        # Add help button at top right corner
+        self.help_button = QPushButton("?")
+        self.help_button.setFixedSize(30, 30)
+        self.help_button.setToolTip("Show Help")
+        self.help_button.clicked.connect(self.show_help)
+        self.help_button.setStyleSheet("""
+            QPushButton {
+                font-weight: bold;
+                font-size: 16px;
+                border: 1px solid #888;
+                border-radius: 15px;
+                background-color: #f0f0f0;
+            }
+            QPushButton:hover {
+                background-color: #e0e0e0;
+                border: 1px solid #555;
+            }
+        """)
+        top_layout.addWidget(self.help_button)
+
         main_layout.addLayout(top_layout)
         
         # AI Model section
@@ -460,7 +484,7 @@ class VocabularyBuilder(QMainWindow):
         self.status_indicator.setStyleSheet("color: yellow; font-size: 20px;")
         self.status_indicator.setToolTip("Ready")
         ai_layout.addWidget(self.status_indicator)
-        
+
         ai_layout.addStretch()
         main_layout.addLayout(ai_layout)
         
@@ -544,6 +568,37 @@ class VocabularyBuilder(QMainWindow):
         main_layout.addWidget(self.status_text)
         
         self.log_status("Application started. Ready to load vocabulary file.")
+
+    def show_help(self):
+        """Show help dialog with help.md content"""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Help - Vocabulary Builder")
+        dialog.setModal(True)
+        dialog.resize(800, 600)
+
+        layout = QVBoxLayout(dialog)
+
+        # Create text browser for help content
+        text_browser = QTextBrowser()
+        text_browser.setOpenExternalLinks(True)
+
+        # Load help.md content
+        try:
+            help_path = Path(__file__).parent / "help.md"
+            with open(help_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            text_browser.setMarkdown(content)
+        except Exception as e:
+            text_browser.setPlainText(f"Error loading help file: {e}")
+
+        layout.addWidget(text_browser)
+
+        # Add close button
+        close_button = QPushButton("Close")
+        close_button.clicked.connect(dialog.accept)
+        layout.addWidget(close_button)
+
+        dialog.exec()
         
     def log_status(self, message: str):
         """Add a status message to the status text box"""
