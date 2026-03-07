@@ -50,7 +50,7 @@ python vocabulary_builder.py
 - Each vocabulary word/phrase should be on its own line
 - The app will automatically filter words based on the selected language
 
-### 2. Selecting Language
+### 2. Selecting Language and Dialect
 
 Choose the target language from the dropdown menu. Supported languages:
 
@@ -66,6 +66,24 @@ Choose the target language from the dropdown menu. Supported languages:
 - Korean (ko)
 - Arabic (ar)
 - Hindi (hi)
+
+#### Selecting Dialect
+
+After choosing a language, select the appropriate dialect from the **Dialect** dropdown (when available). The dialect options vary by language:
+
+- **Greek**: Modern Greek (default), Koine Greek, Ancient Greek, Erasmian (Biblical) Greek, Cypriot Greek
+- **English**: US English (default), British English, Australian English, Canadian English
+- **Spanish**: European Spanish (default), Mexican Spanish, Rioplatense Spanish (Argentina/Uruguay), Colombian Spanish, Chilean Spanish, Caribbean Spanish, US Latino Spanish
+- **French**: European French (default), Canadian French (Québec), African French, Swiss French, Belgian French
+- **German**: Standard German (default), Austrian German, Swiss German, Bavarian German
+- **Italian**: Standard Italian (default), Tuscan Italian, Roman Italian, Neapolitan Italian
+- **Portuguese**: European Portuguese (default), Brazilian Portuguese, African Portuguese, Mozambican Portuguese
+
+The dialect selection influences:
+- Pronunciation guides (both English phonetic and IPA)
+- Mnemonic generation (tailored to dialect-specific pronunciation)
+
+For languages without specific dialect options, "Standard" is used by default.
 
 ### 3. Choosing AI Model
 
@@ -104,12 +122,12 @@ The exported CSV contains the following columns:
 
 1. **Reference Text (Word/Phrase)** - Original word from input file
 2. **Definition/Translation** - English definition or translation
-3. **Pronunciation (English)** - Simplified phonetic spelling
-4. **IPA Pronunciation** - International Phonetic Alphabet notation
+3. **Pronunciation (English)** - Simplified phonetic spelling appropriate for selected dialect
+4. **IPA Pronunciation** - International Phonetic Alphabet notation appropriate for selected dialect
 5. **Image Description** - Description for image generation (future feature)
 6. **Image Filename** - Filename for generated image (future feature)
 7. **Basic Grammar** - Part of speech, gender, etc.
-8. **Mnemonics (Modern Greek)** - Memory aids using Modern Greek pronunciation
+8. **Mnemonics** - Memory aids tailored to the selected dialect's pronunciation
 
 ---
 

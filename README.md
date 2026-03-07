@@ -6,13 +6,15 @@ A PyQt6-based GUI application for building vocabulary spreadsheets with AI-power
 
 - **Smart In-Line Extraction**: Extracts ONLY target language words from each line, automatically removing English translations, numbers, and extraneous content
 - **Flexible Input Format**: Load files with mixed content - the app extracts what you need
-- **One Entry Per Line**: Each line results in one clean vocabulary entry  
+- **One Entry Per Line**: Each line results in one clean vocabulary entry
 - **Multi-language Support**: Greek, Spanish, French, German, Italian, Portuguese, Russian, Japanese, Chinese, Korean, Arabic, Hindi
+- **Dialect Selection**: Choose specific dialects for pronunciation and mnemonics (e.g., Modern/Koine/Ancient Greek, European/Latin American Spanish, French/Canadian French, etc.)
 - **AI-Powered Processing**: Uses Ollama local AI models to generate:
   - Definitions/translations
-  - English pronunciation guides
-  - IPA pronunciation notation
+  - English pronunciation guides (dialect-specific)
+  - IPA pronunciation notation (dialect-specific)
   - Basic grammar notes
+  - Mnemonics tailored to selected dialect
 - **Multi-Row Processing**: Select and regenerate multiple rows simultaneously
 - **Stop Processing Control**: Stop long-running AI processing at any time
 - **Smart CSV Export**: Automatically saves to output subdirectory with _AI suffix
@@ -132,6 +134,7 @@ pure english line          ← will be filtered out
    - The app will show how many words were loaded and how many were filtered
 2. **Select Language**: Choose the source language (default: Greek)
    - **Important**: Select language BEFORE loading file for proper filtering
+   - Then choose a **dialect** from the Dialect dropdown (when available) to customize pronunciation and mnemonics for your specific language variant
 3. **Select AI Model**: Choose from available Ollama models or click "Update Ollama Model List"
 4. **Start Processing**: Click "Start Processing" to begin AI enrichment
 5. **Stop if Needed**: Click "Stop Processing" to halt processing at any time
@@ -146,12 +149,12 @@ pure english line          ← will be filtered out
 
 1. **Reference Text** - Original word/phrase
 2. **Definition/Translation** - English meaning
-3. **Pronunciation (English)** - Simplified phonetic spelling
-4. **IPA Pronunciation** - International Phonetic Alphabet notation
+3. **Pronunciation (English)** - Simplified phonetic spelling (dialect-specific)
+4. **IPA Pronunciation** - International Phonetic Alphabet notation (dialect-specific)
 5. **Image Description** - Optional (empty by default)
 6. **Image Filename** - Optional (empty by default)
 7. **Basic Grammar** - Part of speech, gender, etc.
-8. **Mnemonics** - Memory aids for remembering the word
+8. **Mnemonics** - Memory aids tailored to selected dialect's pronunciation
 
 ## Delimiter Options
 
@@ -159,6 +162,59 @@ pure english line          ← will be filtered out
 - **Comma `,`** - Standard CSV format
 - **Semicolon `;`** - Common in European locales
 - **Colon `:`** - Alternative delimiter
+
+## Dialect Options
+
+The Dialect dropdown adapts based on your selected language, allowing you to specify regional pronunciation variations:
+
+**Greek (el)**
+- Modern Greek (default)
+- Koine Greek (Biblical/Ancient)
+- Ancient Greek (Classical)
+- Erasmian Greek (Biblical/Reformed)
+- Cypriot Greek
+
+**English (en)**
+- US English (default)
+- British English
+- Australian English
+- Canadian English
+
+**Spanish (es)**
+- European Spanish (default)
+- Mexican Spanish
+- Rioplatense Spanish (Argentina/Uruguay)
+- Colombian Spanish
+- Chilean Spanish
+- Caribbean Spanish
+- US Latino Spanish
+
+**French (fr)**
+- European French (default)
+- Canadian French (Québec)
+- African French
+- Swiss French
+- Belgian French
+
+**German (de)**
+- Standard German (default)
+- Austrian German
+- Swiss German
+- Bavarian German
+
+**Italian (it)**
+- Standard Italian (default)
+- Tuscan Italian
+- Roman Italian
+- Neapolitan Italian
+
+**Portuguese (pt)**
+- European Portuguese (default)
+- Brazilian Portuguese
+- African Portuguese
+- Mozambican Portuguese
+
+**Note**: Dialect selection affects both the English pronunciation guide and the mnemonic generation, ensuring they match the pronunciation conventions of your chosen variant.
 
 ## Troubleshooting
 

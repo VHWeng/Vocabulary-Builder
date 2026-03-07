@@ -23,18 +23,72 @@ import requests
 import unicodedata
 
 
+# Dialect mapping for each language
+DIALECT_MAPPING = {
+    'el': [  # Greek
+        ('mod', 'Modern Greek (Default)'),
+        ('koine', 'Koine Greek'),
+        ('ancient', 'Ancient Greek'),
+        ('erasmian', 'Erasmian (Biblical)'),
+        ('cypriot', 'Cypriot Greek')
+    ],
+    'en': [  # English
+        ('us', 'US English (Default)'),
+        ('uk', 'British English'),
+        ('australian', 'Australian English'),
+        ('canadian', 'Canadian English')
+    ],
+    'es': [  # Spanish
+        ('european', 'European Spanish (Default)'),
+        ('mexican', 'Mexican Spanish'),
+        ('argentine', 'Rioplatense Spanish (Argentina/Uruguay)'),
+        ('colombian', 'Colombian Spanish'),
+        ('chilean', 'Chilean Spanish'),
+        ('caribbean', 'Caribbean Spanish'),
+        ('us_latino', 'US Latino Spanish')
+    ],
+    'fr': [  # French
+        ('european', 'European French (Default)'),
+        ('canadian', 'Canadian French (Québec)'),
+        ('african', 'African French'),
+        ('swiss', 'Swiss French'),
+        ('belgian', 'Belgian French')
+    ],
+    'de': [  # German
+        ('standard', 'Standard German (Default)'),
+        ('austrian', 'Austrian German'),
+        ('swiss', 'Swiss German'),
+        ('bavarian', 'Bavarian German')
+    ],
+    'it': [  # Italian
+        ('standard', 'Standard Italian (Default)'),
+        ('tuscan', 'Tuscan Italian'),
+        ('roman', 'Roman Italian'),
+        ('neapolitan', 'Neapolitan Italian')
+    ],
+    'pt': [  # Portuguese
+        ('european', 'European Portuguese (Default)'),
+        ('brazilian', 'Brazilian Portuguese'),
+        ('african', 'African Portuguese'),
+        ('mozambican', 'Mozambican Portuguese')
+    ]
+    # Other languages will use a generic default
+}
+
+
 class OllamaWorker(QThread):
     """Worker thread for processing vocabulary with Ollama AI"""
-    
+
     progress = pyqtSignal(int, dict)  # row_index, result_data
     finished = pyqtSignal()
     error = pyqtSignal(str)
     status_update = pyqtSignal(str)
-    
-    def __init__(self, words: List[str], language: str, model: str, ollama_url: str = "http://localhost:11434"):
+
+    def __init__(self, words: List[str], language: str, dialect: str, model: str, ollama_url: str = "http://localhost:11434"):
         super().__init__()
         self.words = words
         self.language = language
+        self.dialect = dialect
         self.model = model
         self.ollama_url = ollama_url
         self.is_running = True
@@ -42,6 +96,41 @@ class OllamaWorker(QThread):
     def stop(self):
         """Stop the worker thread"""
         self.is_running = False
+
+    def _get_dialect_display_name(self) -> str:
+        """Convert dialect code to human-readable display name"""
+        dialect_names = {
+            'mod': 'Modern Greek',
+            'koine': 'Koine Greek',
+            'ancient': 'Ancient Greek',
+            'erasmian': 'Erasmian (Biblical) Greek',
+            'cypriot': 'Cypriot Greek',
+            'us': 'US English',
+            'uk': 'British English',
+            'australian': 'Australian English',
+            'canadian': 'Canadian English',
+            'european': 'European Spanish',
+            'mexican': 'Mexican Spanish',
+            'argentine': 'Rioplatense Spanish',
+            'colombian': 'Colombian Spanish',
+            'chilean': 'Chilean Spanish',
+            'caribbean': 'Caribbean Spanish',
+            'us_latino': 'US Latino Spanish',
+            'african': 'African French',
+            'swiss': 'Swiss French',
+            'belgian': 'Belgian French',
+            'standard': 'Standard German',
+            'austrian': 'Austrian German',
+            'swiss': 'Swiss German',
+            'bavarian': 'Bavarian German',
+            'tuscan': 'Tuscan Italian',
+            'roman': 'Roman Italian',
+            'neapolitan': 'Neapolitan Italian',
+            'brazilian': 'Brazilian Portuguese',
+            'african': 'African Portuguese',
+            'mozambican': 'Mozambican Portuguese'
+        }
+        return dialect_names.get(self.dialect, '')
         
     def query_ollama(self, prompt: str) -> Optional[str]:
         """Query Ollama API"""
@@ -108,10 +197,18 @@ class OllamaWorker(QThread):
             'ar': 'Arabic',
             'hi': 'Hindi'
         }
-        
+
+        # Get readable language and dialect names
         lang_name = language_names.get(self.language, self.language)
-        
-        prompt = f"""Given the {lang_name} word or phrase: "{word}"
+        dialect_text = self._get_dialect_display_name()
+
+        # Build language string with dialect if available
+        if dialect_text:
+            language_desc = f"{lang_name} ({dialect_text})"
+        else:
+            language_desc = lang_name
+
+        prompt = f"""Given the {language_desc} word or phrase: "{word}"
 
 Please provide the following information in JSON format:
 
@@ -120,8 +217,10 @@ Please provide the following information in JSON format:
   "pronunciation_english": "English pronunciation guide (simplified phonetic spelling)",
   "pronunciation_ipa": "IPA pronunciation notation",
   "grammar": "Brief grammar note (part of speech, gender if applicable, etc.)",
-  "mnemonic": "Memory aid or mnemonic using Modern Greek pronunciation to help remember the word"
+  "mnemonic": "Memory aid or mnemonic to help remember the word and pronunciation"
 }}
+
+Important: For pronunciation and mnemonic, use conventions appropriate for {dialect_text if dialect_text else 'this language'}.
 
 Respond ONLY with the JSON object, no additional text."""
 
@@ -388,29 +487,29 @@ class VocabularyBuilder(QMainWindow):
         """Initialize the user interface"""
         self.setWindowTitle("Vocabulary Builder with Ollama AI")
         self.setGeometry(100, 100, 1200, 800)
-        
+
         # Central widget
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
-        
+
         # Top section: File input and language selection
         top_layout = QHBoxLayout()
-        
+
         self.file_label = QLabel("Input File:")
         top_layout.addWidget(self.file_label)
-        
+
         self.file_input = QLineEdit()
         self.file_input.setPlaceholderText("Select a text file...")
         top_layout.addWidget(self.file_input)
-        
+
         self.browse_button = QPushButton("Load File")
         self.browse_button.clicked.connect(self.load_file)
         top_layout.addWidget(self.browse_button)
-        
+
         self.language_label = QLabel("Language:")
         top_layout.addWidget(self.language_label)
-        
+
         self.language_combo = QComboBox()
         self.language_combo.addItems([
             "Greek (el)",
@@ -427,7 +526,18 @@ class VocabularyBuilder(QMainWindow):
             "Hindi (hi)"
         ])
         self.language_combo.setCurrentIndex(0)  # Default to Greek
+        self.language_combo.currentIndexChanged.connect(self.update_dialect_options)
         top_layout.addWidget(self.language_combo)
+
+        self.dialect_label = QLabel("Dialect:")
+        top_layout.addWidget(self.dialect_label)
+
+        self.dialect_combo = QComboBox()
+        self.dialect_combo.setMinimumWidth(200)  # Width for dialect names
+        top_layout.addWidget(self.dialect_combo)
+
+        # Initialize dialect options for default language
+        self.update_dialect_options()
 
         # Add stretch to push help button to the right edge
         top_layout.addStretch()
@@ -620,7 +730,34 @@ class VocabularyBuilder(QMainWindow):
         # Extract code from "Language (code)" format
         match = re.search(r'\(([a-z]{2})\)', text)
         return match.group(1) if match else 'el'
-        
+
+    def get_dialect(self) -> str:
+        """Get the selected dialect code"""
+        text = self.dialect_combo.currentText()
+        # Extract code from "Dialect Name (code)" format if present
+        match = re.search(r'\(([a-z_]+)\)', text)
+        return match.group(1) if match else 'default'
+
+    def update_dialect_options(self):
+        """Update dialect dropdown based on selected language"""
+        language_code = self.get_language_code()
+
+        # Clear current dialect options
+        self.dialect_combo.clear()
+
+        # Get dialect options for selected language
+        if language_code in DIALECT_MAPPING:
+            dialect_options = DIALECT_MAPPING[language_code]
+            for code, name in dialect_options:
+                self.dialect_combo.addItem(f"{name} ({code})")
+            # Set first item as default
+            self.dialect_combo.setCurrentIndex(0)
+            self.dialect_combo.setEnabled(True)
+        else:
+            # For languages without specific dialects, show generic option
+            self.dialect_combo.addItem("Standard (default)")
+            self.dialect_combo.setEnabled(False)
+
     def load_file(self):
         """Load vocabulary file"""
         file_path, _ = QFileDialog.getOpenFileName(
@@ -759,14 +896,16 @@ class VocabularyBuilder(QMainWindow):
             return
             
         language = self.get_language_code()
-        
+        dialect = self.get_dialect()
+
         self.log_status(f"Starting processing of {len(words)} words with model '{model}'...")
+        self.log_status(f"Language: {self.language_combo.currentText()}, Dialect: {self.dialect_combo.currentText()}")
         self.set_status_indicator('busy')
         self.process_button.setEnabled(False)
         self.stop_button.setEnabled(True)
-        
+
         # Create and start worker thread
-        self.worker = OllamaWorker(words, language, model)
+        self.worker = OllamaWorker(words, language, dialect, model)
         self.worker.progress.connect(self.on_progress)
         self.worker.finished.connect(self.on_finished)
         self.worker.error.connect(self.on_error)
@@ -830,19 +969,22 @@ class VocabularyBuilder(QMainWindow):
             
         model = self.model_combo.currentText()
         language = self.get_language_code()
-        
+        dialect = self.get_dialect()
+
         if len(words_to_process) == 1:
             self.log_status(f"Regenerating row {words_to_process[0][0] + 1}: {words_to_process[0][1]}")
         else:
             self.log_status(f"Regenerating {len(words_to_process)} selected rows...")
-            
+
+        self.log_status(f"Language: {self.language_combo.currentText()}, Dialect: {self.dialect_combo.currentText()}")
+
         self.set_status_indicator('busy')
         self.process_button.setEnabled(False)
         self.stop_button.setEnabled(True)
-        
+
         # Create worker for selected words
         words_only = [word for _, word in words_to_process]
-        self.worker = OllamaWorker(words_only, language, model)
+        self.worker = OllamaWorker(words_only, language, dialect, model)
         
         # Create a mapping from worker index to table row
         self.regenerate_row_mapping = {i: row for i, (row, _) in enumerate(words_to_process)}
