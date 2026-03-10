@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QComboBox, QLabel, QLineEdit, QTableWidget,
     QTableWidgetItem, QFileDialog, QTextEdit, QHeaderView, QMessageBox,
-    QDialog, QTextBrowser, QScrollArea
+    QDialog, QTextBrowser, QScrollArea, QCheckBox
 )
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QColor, QIcon
@@ -84,12 +84,13 @@ class OllamaWorker(QThread):
     error = pyqtSignal(str)
     status_update = pyqtSignal(str)
 
-    def __init__(self, words: List[str], language: str, dialect: str, model: str, ollama_url: str = "http://localhost:11434"):
+    def __init__(self, words: List[str], language: str, dialect: str, model: str, lexiconic: bool, ollama_url: str = "http://localhost:11434"):
         super().__init__()
         self.words = words
         self.language = language
         self.dialect = dialect
         self.model = model
+        self.lexiconic = lexiconic
         self.ollama_url = ollama_url
         self.is_running = True
         
@@ -208,7 +209,25 @@ class OllamaWorker(QThread):
         else:
             language_desc = lang_name
 
-        prompt = f"""Given the {language_desc} word or phrase: "{word}"
+        if self.lexiconic:
+            prompt = f"""Given the {language_desc} word or phrase: "{word}"
+
+Please provide the following information in JSON format:
+
+{{
+  "definition": "English definition or translation",
+  "pronunciation_english": "English pronunciation guide (simplified phonetic spelling)",
+  "pronunciation_ipa": "IPA pronunciation notation",
+  "grammar": "Brief grammar note (part of speech, gender if applicable, etc.)",
+  "mnemonic": "Memory aid or mnemonic to help remember the word and pronunciation",
+  "common_form_with_article": "The word in its common form with the appropriate definite article (if applicable). For languages with cases (e.g., Greek), use the nominative case. For non-nouns or languages without definite articles, leave this field empty or set it to the original word."
+}}
+
+Important: For pronunciation and mnemonic, use conventions appropriate for {dialect_text if dialect_text else 'this language'}.
+
+Respond ONLY with the JSON object, no additional text."""
+        else:
+            prompt = f"""Given the {language_desc} word or phrase: "{word}"
 
 Please provide the following information in JSON format:
 
@@ -233,7 +252,8 @@ Respond ONLY with the JSON object, no additional text."""
                 'pronunciation_english': '',
                 'pronunciation_ipa': '',
                 'grammar': '',
-                'mnemonic': ''
+                'mnemonic': '',
+                'common_form_with_article': ''
             }
             
         # Try to extract JSON from response
@@ -245,7 +265,8 @@ Respond ONLY with the JSON object, no additional text."""
                 'pronunciation_english': data.get('pronunciation_english', ''),
                 'pronunciation_ipa': data.get('pronunciation_ipa', ''),
                 'grammar': data.get('grammar', ''),
-                'mnemonic': data.get('mnemonic', '')
+                'mnemonic': data.get('mnemonic', ''),
+                'common_form_with_article': data.get('common_form_with_article', '')
             }
         else:
             # Fallback: parse the response as plain text
@@ -255,7 +276,8 @@ Respond ONLY with the JSON object, no additional text."""
                 'pronunciation_english': '',
                 'pronunciation_ipa': '',
                 'grammar': '',
-                'mnemonic': ''
+                'mnemonic': '',
+                'common_form_with_article': ''
             }
     
     def run(self):
@@ -535,6 +557,10 @@ class VocabularyBuilder(QMainWindow):
         self.dialect_combo = QComboBox()
         self.dialect_combo.setMinimumWidth(200)  # Width for dialect names
         top_layout.addWidget(self.dialect_combo)
+
+        self.lexiconic_checkbox = QCheckBox("Lexiconic")
+        self.lexiconic_checkbox.setToolTip("Convert lexicon entries to common form with definite article")
+        top_layout.addWidget(self.lexiconic_checkbox)
 
         # Initialize dialect options for default language
         self.update_dialect_options()
@@ -897,6 +923,7 @@ class VocabularyBuilder(QMainWindow):
             
         language = self.get_language_code()
         dialect = self.get_dialect()
+        lexiconic_enabled = self.lexiconic_checkbox.isChecked()
 
         self.log_status(f"Starting processing of {len(words)} words with model '{model}'...")
         self.log_status(f"Language: {self.language_combo.currentText()}, Dialect: {self.dialect_combo.currentText()}")
@@ -905,7 +932,7 @@ class VocabularyBuilder(QMainWindow):
         self.stop_button.setEnabled(True)
 
         # Create and start worker thread
-        self.worker = OllamaWorker(words, language, dialect, model)
+        self.worker = OllamaWorker(words, language, dialect, model, lexiconic_enabled)
         self.worker.progress.connect(self.on_progress)
         self.worker.finished.connect(self.on_finished)
         self.worker.error.connect(self.on_error)
@@ -925,6 +952,12 @@ class VocabularyBuilder(QMainWindow):
         
     def on_progress(self, row: int, data: Dict[str, str]):
         """Handle progress update from worker"""
+        # If lexiconic feature is enabled, replace column 0 with common_form_with_article
+        if self.lexiconic_checkbox.isChecked():
+            common_form = data.get('common_form_with_article', '').strip()
+            if common_form:
+                self.table.setItem(row, 0, QTableWidgetItem(common_form))
+
         self.table.setItem(row, 1, QTableWidgetItem(data.get('definition', '')))
         self.table.setItem(row, 2, QTableWidgetItem(data.get('pronunciation_english', '')))
         self.table.setItem(row, 3, QTableWidgetItem(data.get('pronunciation_ipa', '')))
@@ -970,6 +1003,7 @@ class VocabularyBuilder(QMainWindow):
         model = self.model_combo.currentText()
         language = self.get_language_code()
         dialect = self.get_dialect()
+        lexiconic_enabled = self.lexiconic_checkbox.isChecked()
 
         if len(words_to_process) == 1:
             self.log_status(f"Regenerating row {words_to_process[0][0] + 1}: {words_to_process[0][1]}")
@@ -984,7 +1018,7 @@ class VocabularyBuilder(QMainWindow):
 
         # Create worker for selected words
         words_only = [word for _, word in words_to_process]
-        self.worker = OllamaWorker(words_only, language, dialect, model)
+        self.worker = OllamaWorker(words_only, language, dialect, model, lexiconic_enabled)
         
         # Create a mapping from worker index to table row
         self.regenerate_row_mapping = {i: row for i, (row, _) in enumerate(words_to_process)}

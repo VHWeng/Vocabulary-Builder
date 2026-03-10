@@ -85,26 +85,40 @@ The dialect selection influences:
 
 For languages without specific dialect options, "Standard" is used by default.
 
-### 3. Choosing AI Model
+### 3. Enabling Lexiconic Mode (Optional)
+
+If your vocabulary consists of bare dictionary forms (e.g., Greek λέξη without the definite article), you can enable **Lexiconic mode** to have the AI convert each word to its common form with the appropriate definite article.
+
+- Check the **"Lexiconic"** checkbox (located next to the Dialect dropdown)
+- When enabled, the AI will add the definite article (if applicable) and use the nominative case for languages with case systems (e.g., Greek)
+- The transformed form will **replace** the original word in the Reference Text column (column 0) during processing
+- Example: Greek "βασιλεύς" → "ὁ βασιλεύς"
+- Works with all languages that have definite articles: Greek, Spanish, French, German, Italian, Portuguese
+- For languages without definite articles, or for non-nouns, the AI may leave this field empty (original word remains)
+- **Disabled by default** (unchecked) for backward compatibility
+
+**Note**: The original word is overwritten. If you need to preserve the original, make a backup of your input file.
+
+### 5. Choosing AI Model
 
 - Select a model from the dropdown or type a custom model name
 - Click **"Update Ollama Model List"** to fetch available models from your local Ollama installation
 - Recommended models: `llama3.2`, `llama3.1`, `mistral`, `phi3`
 
-### 4. Processing Vocabulary
+### 6. Processing Vocabulary
 
 - Click **"Start Processing"** to begin AI processing
 - The status indicator will turn red during processing
 - Progress is shown in real-time as words are processed
 - To stop processing, click **"Stop Processing"**
 
-### 5. Regenerating Results
+### 7. Regenerating Results
 
 - Select one or more rows in the table
 - Click **"🔄 Regenerate Selected Rows"** to reprocess specific words
 - Useful for improving results or correcting errors
 
-### 6. Saving Results
+### 8. Saving Results
 
 - Click **"Save CSV File"** to export the processed vocabulary
 - Choose your preferred delimiter:
@@ -120,7 +134,7 @@ For languages without specific dialect options, "Standard" is used by default.
 
 The exported CSV contains the following columns:
 
-1. **Reference Text (Word/Phrase)** - Original word from input file
+1. **Reference Text (Word/Phrase)** - Original word from input file (if Lexiconic mode is enabled, this becomes the common form with definite article, e.g., "ὁ βασιλεύς")
 2. **Definition/Translation** - English definition or translation
 3. **Pronunciation (English)** - Simplified phonetic spelling appropriate for selected dialect
 4. **IPA Pronunciation** - International Phonetic Alphabet notation appropriate for selected dialect

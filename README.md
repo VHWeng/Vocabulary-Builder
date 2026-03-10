@@ -9,6 +9,7 @@ A PyQt6-based GUI application for building vocabulary spreadsheets with AI-power
 - **One Entry Per Line**: Each line results in one clean vocabulary entry
 - **Multi-language Support**: Greek, Spanish, French, German, Italian, Portuguese, Russian, Japanese, Chinese, Korean, Arabic, Hindi
 - **Dialect Selection**: Choose specific dialects for pronunciation and mnemonics (e.g., Modern/Koine/Ancient Greek, European/Latin American Spanish, French/Canadian French, etc.)
+- **Lexiconic Mode**: Convert bare dictionary forms to common form with definite article (e.g., Greek "βασιλεύς" → "ὁ βασιλεύς") with a simple checkbox (default disabled)
 - **AI-Powered Processing**: Uses Ollama local AI models to generate:
   - Definitions/translations
   - English pronunciation guides (dialect-specific)
@@ -135,19 +136,23 @@ pure english line          ← will be filtered out
 2. **Select Language**: Choose the source language (default: Greek)
    - **Important**: Select language BEFORE loading file for proper filtering
    - Then choose a **dialect** from the Dialect dropdown (when available) to customize pronunciation and mnemonics for your specific language variant
-3. **Select AI Model**: Choose from available Ollama models or click "Update Ollama Model List"
-4. **Start Processing**: Click "Start Processing" to begin AI enrichment
-5. **Stop if Needed**: Click "Stop Processing" to halt processing at any time
-6. **Monitor Progress**: Watch the status indicator (Yellow=Ready, Red=Processing, Green=Done)
-7. **Edit if Needed**: Click any cell to manually edit
-8. **Regenerate**: Select one or more rows (Ctrl+Click or Shift+Click) and click "🔄 Regenerate Selected Rows"
-9. **Save CSV**: Click "Save CSV File"
-   - Default location: `output/` subdirectory next to input file
-   - Default name: `[original_filename]_AI.csv`
+3. **Enable Lexiconic Mode (optional)**:
+   - If your vocabulary contains bare dictionary forms (e.g., Greek λέξη without article), check the **"Lexiconic"** checkbox
+   - The AI will then convert each word to its common form with the definite article (when applicable), replacing the original in column 0 (e.g., "βασιλεύς" → "ὁ βασιλεύς")
+   - This feature works with all languages that use definite articles (Greek, Spanish, French, German, Italian, Portuguese)
+4. **Select AI Model**: Choose from available Ollama models or click "Update Ollama Model List"
+5. **Start Processing**: Click "Start Processing" to begin AI enrichment
+6. **Stop if Needed**: Click "Stop Processing" to halt processing at any time
+7. **Monitor Progress**: Watch the status indicator (Yellow=Ready, Red=Processing, Green=Done)
+8. **Edit if Needed**: Click any cell to manually edit
+9. **Regenerate**: Select one or more rows (Ctrl+Click or Shift+Click) and click "🔄 Regenerate Selected Rows"
+10. **Save CSV**: Click "Save CSV File"
+    - Default location: `output/` subdirectory next to input file
+    - Default name: `[original_filename]_AI.csv`
 
 ## CSV Output Columns
 
-1. **Reference Text** - Original word/phrase
+1. **Reference Text** - Original word/phrase (if Lexiconic mode is **enabled**, this will be transformed to the common form with definite article, e.g., "βασιλεύς" → "ὁ βασιλεύς")
 2. **Definition/Translation** - English meaning
 3. **Pronunciation (English)** - Simplified phonetic spelling (dialect-specific)
 4. **IPA Pronunciation** - International Phonetic Alphabet notation (dialect-specific)
